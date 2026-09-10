@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Folha de Frequência Escolar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header"><div><strong>Folha de Frequência</strong><span>Gestão de ponto docente</span></div><button class="secondary" id="btnConfig">⚙ Instituição</button></header>
+  <main class="layout">
+    <section class="panel controls">
+      <div class="tabs"><button class="tab active" data-tab="folha">Gerar folha</button><button class="tab" data-tab="professores">Professores</button><button class="tab" data-tab="calendario">Calendário</button></div>
+
+      <div class="tab-content active" id="folha">
+        <h1>Nova folha de frequência</h1><p class="hint">Selecione o professor e o mês para preparar a ficha.</p>
+        <label>Professor<select id="sheetTeacher"></select></label>
+        <div class="two"><label>Mês<input type="month" id="sheetMonth"></label><label>Turno<select id="sheetShift"><option>Matutino</option><option>Vespertino</option><option>Noturno</option><option>Integral</option></select></label></div>
+        <div class="summary" id="monthSummary"></div>
+        <button class="primary full" id="generate">Atualizar prévia</button>
+        <div class="exports two-actions"><button id="generatePrint" class="primary">Imprimir ficha (Ctrl + P)</button><button id="downloadPdf">Baixar PDF</button></div>
+        <p class="hint small">O PDF abre a janela “Salvar como PDF” do navegador, mantendo o mesmo layout A4 da prévia.</p>
+      </div>
+
+      <div class="tab-content" id="professores">
+        <h1>Professores</h1><form id="teacherForm">
+          <input type="hidden" id="teacherId"><label>Nome completo<input required id="teacherName" placeholder="Ex.: Maria da Silva"></label>
+          <div class="two"><label>Matrícula<input required id="teacherReg" placeholder="Ex.: 123456"></label><label>Modalidade<select id="teacherLevel"><option value="ef1">Ensino Fundamental I</option><option value="ef2">Ensino Fundamental II</option></select></label></div>
+          <label>Turma / observação <input id="teacherClass" placeholder="Ex.: 3º ano A (opcional)"></label>
+          <div id="classesConfig" class="schedule-box"><b>Aulas do Fundamental II</b><p class="hint small">Defina os títulos das colunas (por exemplo, 1ª AULA).</p><div class="lesson-inputs" id="lessonInputs"></div></div>
+          <button class="primary full" type="button" id="saveTeacher">Salvar professor</button>
+          <p id="teacherStatus" class="status" role="status" aria-live="polite"></p>
+        </form><div id="teacherList" class="list"></div>
+      </div>
+
+      <div class="tab-content" id="calendario">
+        <h1>Calendário escolar</h1><p class="hint">Feriados e sábados letivos aparecem automaticamente na folha do mês correspondente.</p>
+        <form id="eventForm"><input type="hidden" id="eventId"><div class="two"><label>Data<input type="date" required id="eventDate"></label><label>Tipo<select id="eventType"><option value="holiday">Feriado</option><option value="schoolSaturday">Sábado letivo</option></select></label></div><label>Descrição<input required id="eventLabel" placeholder="Ex.: Independência do Brasil"></label><button class="primary full" type="submit">Adicionar ao calendário</button></form>
+        <div id="eventList" class="list"></div>
+      </div>
+    </section>
+    <section class="preview-wrap"><div class="preview-bar"><span>Prévia para impressão</span><span id="previewNote"></span></div><article id="printArea" class="sheet"></article></section>
+  </main>
+  <dialog id="configDialog"><form method="dialog" id="configForm"><div class="dialog-head"><h2>Dados da instituição</h2><button aria-label="Fechar">×</button></div><label>Órgão superior<input id="org" placeholder="SECRETARIA MUNICIPAL DE EDUCAÇÃO"></label><label>Nome da instituição<input id="school" placeholder="NOME DA ESCOLA"></label><label>Cidade / UF<input id="city" placeholder="Cidade - UF"></label><label>Nome do gestor(a)<input id="manager" placeholder="Nome para assinatura (opcional)"></label><button class="primary full" value="default">Salvar dados</button></form></dialog>
+  <script src="app.js?v=20260910-5"></script>
+</body>
+</html>
