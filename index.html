@@ -1,169 +1,213 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Folha de Frequência Escolar</title>
-<link rel="stylesheet" href="style.css">
+  <!-- Configuração básica da página e carregamento do estilo visual. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Folha de Frequência Escolar</title>
+  <link rel="stylesheet" href="style.css?v=20261212-4">
 </head>
-<body>
 
-<header class="app-header">
+<body>
+  <!-- Cabeçalho do sistema (não aparece na impressão). -->
+  <header class="app-header">
     <div>
-        <strong>Folha de Frequência</strong>
-        <span>Gestão de ponto docente</span>
+      <strong>Folha de Frequência</strong>
+      <span>Gestão de ponto docente</span>
     </div>
     <button class="secondary" id="btnConfig">⚙ Instituição</button>
-</header>
+  </header>
 
-
-<main class="layout">
+  <main class="layout">
+    <!-- Painel com os formulários e ações do sistema. -->
     <section class="panel controls">
-    <div class="tabs">
+      <!-- Botões que alternam as áreas do painel. -->
+      <div class="tabs">
         <button class="tab active" data-tab="folha">Gerar folha</button>
         <button class="tab" data-tab="professores">Professores</button>
         <button class="tab" data-tab="calendario">Calendário</button>
-    </div>
+        <button class="tab" data-tab="backup">Backup</button>
+      </div>
 
-    <div class="tab-content active" id="folha">
+      <!-- Área para selecionar os dados da folha a ser gerada. -->
+      <div class="tab-content active" id="folha">
         <h1>Nova folha de frequência</h1>
         <p class="hint">Selecione o professor e o mês para preparar a ficha.</p>
+
         <label>
-            Professor
-            <select id="sheetTeacher"></select>
+          Professor
+          <select id="sheetTeacher"></select>
         </label>
 
         <div class="two">
-        <label>
+          <label>
             Mês
             <input type="month" id="sheetMonth">
-        </label>
-
-        <label>
+          </label>
+          <label>
             Turno
             <select id="sheetShift">
-                <option>Matutino</option>
-                <option>Vespertino</option>
-                <option>Noturno</option>
-                <option>Integral</option>
+              <option>Matutino</option>
+              <option>Vespertino</option>
+              <option>Noturno</option>
+              <option>Integral</option>
             </select>
-        </label>
+          </label>
         </div>
+
+        <!-- Define se a folha terá dias trabalhados ou aulas. -->
+        <label>
+          Tipo de folha
+          <select id="sheetLevel">
+            <option value="ef1">Ficha de ponto por dia</option>
+            <option value="ef2">Ficha de ponto por aula</option>
+          </select>
+        </label>
 
         <div class="summary" id="monthSummary"></div>
         <button class="primary full" id="generate">Atualizar prévia</button>
+
+        <!-- Ações para imprimir ou salvar a folha em PDF. -->
         <div class="exports two-actions">
-            <button id="generatePrint" class="primary">Imprimir ficha <br>(Ctrl + P)</button>
-            <button id="downloadPdf">Baixar PDF</button>
+          <button id="generatePrint" class="primary">Imprimir ficha (Ctrl + P)</button>
+          <button id="downloadPdf">Baixar PDF</button>
         </div>
-        <p class="hint small">O PDF abre a janela “Salvar como PDF” do navegador, mantendo o mesmo layout A4 da prévia.</p>
-    </div>
+        <p class="hint small">
+          O PDF abre a janela “Salvar como PDF” do navegador, mantendo o mesmo
+          layout A4 da prévia.
+        </p>
+      </div>
 
-    <div class="tab-content" id="professores">
+      <!-- Cadastro, edição e listagem de professores. -->
+      <div class="tab-content" id="professores">
         <h1>Professores</h1>
+
         <form id="teacherForm">
-            <input type="hidden" id="teacherId">
-            <label>Nome completo<input required id="teacherName" placeholder="Ex.: Maria da Silva"></label>
-            <div class="two">
-                <label>Matrícula<input required id="teacherReg" placeholder="Ex.: 123456"></label>
-                <label>
-                    Modalidade
-                    <select id="teacherLevel">
-                        <option value="ef1">Folha de Ponto por dia</option>
-                        <option value="ef2">Folha de Ponto por aula</option>
-                    </select>
-                </label>
-            </div>
+          <!-- Guarda o identificador ao editar um professor existente. -->
+          <input type="hidden" id="teacherId">
 
-            <label>
-                Turma / observação 
-                <input id="teacherClass" placeholder="Ex.: 3º ano A (opcional)">
-            </label>
+          <label>
+            Nome completo
+            <input required id="teacherName" placeholder="Ex.: Maria da Silva">
+          </label>
 
-        <div id="classesConfig" class="schedule-box">
-            <b>Aulas do Fundamental II</b>
-            <p class="hint small">Defina os títulos das colunas (por exemplo, 1ª AULA).</p>
-            <div class="lesson-inputs" id="lessonInputs"></div>
-        </div>
+          <label>
+            Matrícula
+            <input required id="teacherReg" placeholder="Ex.: 123456">
+          </label>
 
-        <button class="primary full" type="button" id="saveTeacher">Salvar professor</button>
-        <p id="teacherStatus" class="status" role="status" aria-live="polite"></p>
+          <label>
+            Turma / observação
+            <input id="teacherClass" placeholder="Ex.: 3º ano A (opcional)">
+          </label>
+
+          <button class="primary full" type="button" id="saveTeacher">
+            Salvar professor
+          </button>
+          <p id="teacherStatus" class="status" role="status" aria-live="polite"></p>
         </form>
-        
+
         <div id="teacherList" class="list"></div>
-    </div>
+      </div>
 
-    <div class="tab-content" id="calendario">
+      <!-- Cadastro de feriados e sábados letivos. -->
+      <div class="tab-content" id="calendario">
         <h1>Calendário escolar</h1>
-        <p class="hint">Feriados e sábados letivos aparecem automaticamente na folha do mês correspondente.</p>
-        <form id="eventForm">
-            <input type="hidden" id="eventId">
-            <div class="two">
-                <label>
-                    Data
-                    <input type="date" required id="eventDate">
-                </label>
-                <label>
-                    Tipo
-                    <select id="eventType">
-                        <option value="holiday">Feriado</option>
-                        <option value="schoolSaturday">Sábado letivo</option>
-                    </select>
-                </label>
-            </div>
-            <label>
-                Descrição
-                <input required id="eventLabel" placeholder="Ex.: Independência do Brasil">
-            </label>
-            <button class="primary full" type="submit">Adicionar ao calendário</button>
-        </form>
+        <p class="hint">
+          Feriados e sábados letivos aparecem automaticamente na folha do mês
+          correspondente.
+        </p>
 
+        <form id="eventForm">
+          <input type="hidden" id="eventId">
+
+          <div class="two">
+            <label>
+              Data
+              <input type="date" required id="eventDate">
+            </label>
+            <label>
+              Tipo
+              <select id="eventType">
+                <option value="holiday">Feriado</option>
+                <option value="schoolSaturday">Sábado letivo</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            Descrição
+            <input required id="eventLabel" placeholder="Ex.: Independência do Brasil">
+          </label>
+
+          <button class="primary full" type="submit">Adicionar ao calendário</button>
+        </form>
 
         <div id="eventList" class="list"></div>
-    </div>
+      </div>
+
+      <!-- Exportação e restauração dos dados do navegador. -->
+      <div class="tab-content" id="backup">
+        <h1>Backup dos dados</h1>
+        <p class="hint">
+          Salve professores, calendário e dados da instituição em um arquivo.
+          Depois, importe o mesmo arquivo em outro computador.
+        </p>
+
+        <button class="primary full" id="exportBackup">Baixar backup (.json)</button>
+
+        <label class="import-label">
+          Restaurar backup (.json)
+          <input type="file" id="importBackup" accept="application/json,.json">
+        </label>
+
+        <p id="backupStatus" class="status" role="status" aria-live="polite"></p>
+      </div>
     </section>
 
-
-
+    <!-- Prévia A4 que também é usada durante a impressão. -->
     <section class="preview-wrap">
-        <div class="preview-bar">
-            <span>Prévia para impressão</span>
-            <span id="previewNote"></span>
-        </div>
-        <article id="printArea" class="sheet"></article>
+      <div class="preview-bar">
+        <span>Prévia para impressão</span>
+        <span id="previewNote"></span>
+      </div>
+      <article id="printArea" class="sheet"></article>
     </section>
-</main>
+  </main>
 
-<dialog id="configDialog">
+  <!-- Janela para editar os dados institucionais guardados no navegador. -->
+  <dialog id="configDialog">
     <form method="dialog" id="configForm">
-        <div class="dialog-head">
-            <h2>Dados da instituição</h2>
-            <button aria-label="Fechar">×</button>
-        </div>
-        
-        <label>
-            Órgão superior
-            <input id="org" placeholder="SECRETARIA MUNICIPAL DE EDUCAÇÃO">
-        </label>
-        
-        <label>
-            Nome da instituição
-            <input id="school" placeholder="NOME DA ESCOLA">
-        </label>
-        
-        <label>
-            Cidade / UF
-            <input id="city" placeholder="Cidade - UF">
-        </label>
-        
-        <label>
-            Nome do gestor(a)
-            <input id="manager" placeholder="Nome para assinatura (opcional)">
-        </label>
-        
-        <button class="primary full" value="default">Salvar dados</button>
-    </form>
-</dialog>
+      <div class="dialog-head">
+        <h2>Dados da instituição</h2>
+        <button aria-label="Fechar">×</button>
+      </div>
 
-<script src="app.js?v=20260910-5"></script>
-</body></html>
+      <label>
+        Órgão superior
+        <input id="org" placeholder="SECRETARIA MUNICIPAL DE EDUCAÇÃO">
+      </label>
+
+      <label>
+        Nome da instituição
+        <input id="school" placeholder="NOME DA ESCOLA">
+      </label>
+
+      <label>
+        Cidade / UF
+        <input id="city" placeholder="Cidade - UF">
+      </label>
+
+      <label>
+        Nome do gestor(a)
+        <input id="manager" placeholder="Nome para assinatura (opcional)">
+      </label>
+
+      <button class="primary full" value="default">Salvar dados</button>
+    </form>
+  </dialog>
+
+  <!-- Lógica do sistema. O parâmetro de versão força o navegador a atualizar o arquivo. -->
+  <script src="app.js?v=20261212-4"></script>
+</body>
+</html>
