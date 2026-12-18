@@ -326,7 +326,7 @@ button {
 
 .attendance th,
 .attendance td {
-  height: 15px;
+  height: 25px;
   padding: 1px 3px;
   border: 1px solid #000 !important;
 }
