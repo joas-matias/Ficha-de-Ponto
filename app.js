@@ -276,8 +276,6 @@ function generate() {
 
     <div class="signatures">
       <br>
-      <br>
-      <br>
       <p>ASSINATURA DO SERVIDOR (A): <span class="line"></span></p>
     </div>
   `;
