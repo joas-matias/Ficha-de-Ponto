@@ -180,11 +180,11 @@ button {
   margin-top: 14px;
 }
 
-.exports button:first-child {
+/* .exports button:first-child {
   grid-column: span 2;
   background: #ecf4f7;
   border-color: #92b4c5;
-}
+} */
 
 /* Quando há dois botões, cada um ocupa uma coluna. */
 .exports.two-actions button:first-child {
